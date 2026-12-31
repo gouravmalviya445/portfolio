@@ -23,7 +23,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 ## Overview
 - **Owner:** Gourav Malviya (Full-Stack Developer, backend-focused)
 - **Location:** India (open to remote & full-time roles)
-- **Email:** `gouravmalviya445@gmail.com`
+- **Email:** `developergourav99@gmail.com`
 - **Phone:** `+91 9302024030`
 - **GitHub:** `https://github.com/gouravmalviya445`
 - **LinkedIn:** `https://linkedin.com/in/gouravmalviya`

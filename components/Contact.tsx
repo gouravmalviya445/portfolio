@@ -58,13 +58,13 @@ const Contact: React.FC = () => {
       } else {
         setStatusMessage({
           type: "error",
-          text: "Could not send message. Please email gouravmalviya445@gmail.com directly.",
+          text: "Could not send message. Please email developergourav99@gmail.com directly.",
         });
       }
     } catch {
       setStatusMessage({
         type: "error",
-        text: "Network error while sending. Please email gouravmalviya445@gmail.com directly.",
+        text: "Network error while sending. Please email developergourav99@gmail.com directly.",
       });
     }
   };
@@ -76,8 +76,8 @@ const Contact: React.FC = () => {
     {
       icon: Mail,
       label: "Email",
-      value: "gouravmalviya445@gmail.com",
-      href: "mailto:gouravmalviya445@gmail.com",
+      value: "developergourav99@gmail.com",
+      href: "mailto:developergourav99@gmail.com",
     },
     {
       icon: Phone,

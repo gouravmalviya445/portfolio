@@ -20,7 +20,7 @@ const Footer: React.FC = () => {
       icon: BsLinkedin,
       label: "LinkedIn",
     },
-    { href: "mailto:gouravmalviya445@gmail.com", icon: Mail, label: "Email" },
+    { href: "mailto:developergourav99@gmail.com", icon: Mail, label: "Email" },
   ];
 
   return (

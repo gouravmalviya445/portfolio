@@ -154,7 +154,7 @@ const Hero: React.FC = () => {
                     label: "LeetCode",
                   },
                   {
-                    href: "mailto:gouravmalviya445@gmail.com",
+                    href: "mailto:developergourav99@gmail.com",
                     icon: TfiEmail,
                     label: "Email",
                   },
