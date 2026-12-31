@@ -1,11 +1,32 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import type { Project } from "@/types";
 import { SEED_PROJECTS } from "@/lib/constants";
 
-const dataDir = path.join(process.cwd(), "data");
-const dbPath = path.join(dataDir, "portfolio.db");
+const bundledDataDir = path.join(process.cwd(), "data");
+const bundledDbPath = path.join(bundledDataDir, "portfolio.db");
+const tmpDbPath = path.join(os.tmpdir(), "portfolio.db");
+
+function resolveWritableDbPath(): { dbPath: string; isTemp: boolean } {
+  // Prefer local data/portfolio.db when writable (local dev, VPS, Docker, Railway)
+  try {
+    fs.mkdirSync(bundledDataDir, { recursive: true });
+    fs.accessSync(bundledDataDir, fs.constants.W_OK);
+    return { dbPath: bundledDbPath, isTemp: false };
+  } catch {
+    // Serverless read-only filesystem (e.g. Vercel /var/task): use /tmp
+    try {
+      if (!fs.existsSync(tmpDbPath) && fs.existsSync(bundledDbPath)) {
+        fs.copyFileSync(bundledDbPath, tmpDbPath);
+      }
+    } catch {
+      // Ignore copy failure; DatabaseSync will create and seed /tmp/portfolio.db
+    }
+    return { dbPath: tmpDbPath, isTemp: true };
+  }
+}
 
 interface ProjectRow {
   id: number;
@@ -30,9 +51,15 @@ export function getDb(): DatabaseSync {
     return global.__portfolioDb;
   }
 
-  fs.mkdirSync(dataDir, { recursive: true });
+  const { dbPath, isTemp } = resolveWritableDbPath();
   const db = new DatabaseSync(dbPath);
-  db.exec("PRAGMA journal_mode = WAL;");
+  if (!isTemp) {
+    try {
+      db.exec("PRAGMA journal_mode = WAL;");
+    } catch {
+      // Fallback to default rollback journal mode if WAL is unavailable
+    }
+  }
   db.exec(`
     CREATE TABLE IF NOT EXISTS projects (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -103,11 +130,16 @@ export function rowToProject(row: ProjectRow): Project {
 }
 
 export function listProjects(): Project[] {
-  const db = getDb();
-  const rows = db
-    .prepare("SELECT * FROM projects ORDER BY sort_order ASC, id DESC")
-    .all() as unknown as ProjectRow[];
-  return rows.map(rowToProject);
+  try {
+    const db = getDb();
+    const rows = db
+      .prepare("SELECT * FROM projects ORDER BY sort_order ASC, id DESC")
+      .all() as unknown as ProjectRow[];
+    return rows.map(rowToProject);
+  } catch (err) {
+    console.error("[listProjects] Falling back to SEED_PROJECTS:", err);
+    return SEED_PROJECTS.map((p, idx) => ({ ...p, id: idx + 1, sortOrder: idx + 1 }));
+  }
 }
 
 export function getProjectById(id: number): Project | null {

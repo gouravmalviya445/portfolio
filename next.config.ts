@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
     unoptimized: true,
   },
   serverExternalPackages: ["node:sqlite"],
+  outputFileTracingIncludes: {
+    "/*": ["./data/portfolio.db"],
+  },
   turbopack: {
     rules: {
       "*.css": {
